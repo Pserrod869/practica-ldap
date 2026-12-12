@@ -52,3 +52,19 @@ Cargue `usuarios.ldif` en el servidor y lance un `ldapsearch -x -b "dc=pablo,dc=
 
 ![Carga de usuarios.ldif y consulta del arbol](./img/img8.png)  
 ![Detalle del grupo webusers y usuario jdoe en ldapsearch](./img/img9.png)
+
+
+## 3. Validacion de credenciales y cuenta de consulta
+
+
+Comprobe la autenticacion directa contra LDAP mediante `ldapwhoami` usando el DN `uid=jdoe,ou=Usuarios,dc=pablo,dc=test`, verificando tanto el acceso valido como el error `Invalid credentials (49)` al meter una contraseña incorrecta.
+
+
+![Comprobacion con ldapwhoami](./img/img10.png)
+
+
+Cree la cuenta de servicio `cn=ldap-reader,dc=pablo,dc=test` (`files/ldif/ldap-reader.ldif`, sin incluir la contraseña en claro en el repositorio) y la cargue con `ldapadd`. Despues probe con `ldapsearch` que esta cuenta puede consultar tanto el usuario `jdoe` en `ou=Usuarios` como la pertenencia al grupo `webusers` en `ou=Grupos`.
+
+
+![Carga de ldap-reader y busqueda de usuario](./img/img11.png)  
+![Comprobacion de busqueda de grupo con ldap-reader](./img/img12.png)
