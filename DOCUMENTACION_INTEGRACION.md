@@ -68,3 +68,19 @@ Cree la cuenta de servicio `cn=ldap-reader,dc=pablo,dc=test` (`files/ldif/ldap-r
 
 ![Carga de ldap-reader y busqueda de usuario](./img/img11.png)  
 ![Comprobacion de busqueda de grupo con ldap-reader](./img/img12.png)
+
+
+## 4. Integracion de Apache con LDAP
+
+
+En la maquina `negocio` cree el directorio `/var/www/html/privado` con un `index.html` de prueba y configure `/etc/apache2/conf-available/ldap-auth.conf` activando los modulos `ldap` y `authnz_ldap` junto con la configuracion `ldap-auth`:
+- **AuthLDAPURL:** `ldap://192.168.57.8:389/ou=Usuarios,dc=pablo,dc=test?uid?sub?(objectClass=inetOrgPerson)` para buscar usuarios por su `uid` dentro de `ou=Usuarios`.
+- **AuthLDAPBindDN:** `cn=ldap-reader,dc=pablo,dc=test`, cuenta utilizada por Apache para hacer la consulta inicial antes de validar la clave del usuario.
+- **Autorizacion por grupo:** `Require ldap-group cn=webusers,ou=Grupos,dc=pablo,dc=test` junto con `AuthLDAPGroupAttribute memberUid` y `AuthLDAPGroupAttributeIsDN off` para restringir el acceso unicamente a los miembros de `webusers`.
+
+
+Finalmente probe el acceso desde terminal con `curl -i -u jdoe http://192.168.57.7/privado/`, obteniendo `HTTP/1.1 200 OK` y el contenido de la pagina con la clave correcta, y `HTTP/1.1 401 Unauthorized` al introducir una contraseña erronea.
+
+
+![Acceso web autorizado 200 OK con curl](./img/img13.png)  
+![Rechazo de acceso 401 Unauthorized con curl](./img/img14.png)
